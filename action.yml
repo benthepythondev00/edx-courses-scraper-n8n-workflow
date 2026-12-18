@@ -1,0 +1,97 @@
+name: edX Courses Scraper
+description: Run the edX Courses Scraper Apify Actor, filter and deduplicate courses, and save new course rows plus a plain-text digest ready for Slack or email.
+author: benthepythondev
+branding:
+  icon: graduation-cap
+  color: green
+inputs:
+  apify_token:
+    description: Apify API token with permission to run Actors.
+    required: true
+  search_urls:
+    description: Comma-separated public edx.org /search or /learn/<topic> URLs, for example https://www.edx.org/search?q=python.
+    required: false
+    default: https://www.edx.org/search?q=python
+  max_results:
+    description: Maximum courses returned per input URL (1 to 1000).
+    required: false
+    default: '10'
+  keywords:
+    description: Comma-separated include terms matched case-insensitively against title, provider and description.
+    required: false
+    default: ''
+  exclude_keywords:
+    description: Comma-separated exclude terms matched against title, provider and description.
+    required: false
+    default: ''
+  provider_filter:
+    description: Optional local include filter matched against the course provider, case-insensitive, such as Harvard.
+    required: false
+    default: ''
+  level_filter:
+    description: Optional local level filter from the card text, one of Introductory, Intermediate, Advanced or Beginner.
+    required: false
+    default: ''
+  include_seen:
+    description: Set true to report every matching course and skip the state-file deduplication.
+    required: false
+    default: 'false'
+  state_days:
+    description: Days to keep seen course URLs so later runs report only new courses (1 to 3650).
+    required: false
+    default: '30'
+  state_file:
+    description: JSON file storing seen course URLs so later runs report only new courses. Leave empty to report every returned course.
+    required: false
+    default: edx-courses-state.json
+  output_path:
+    description: File path for the JSON array of new normalized course rows.
+    required: false
+    default: edx-courses.json
+  max_charge_usd:
+    description: Optional Apify maximum total charge in USD for one run. Leave empty to compute URL count times max_results times 0.0025 plus 0.00005.
+    required: false
+    default: ''
+outputs:
+  count:
+    description: Number of saved course rows returned.
+    value: ${{ steps.run.outputs.count }}
+  digest:
+    description: Plain-text digest of the returned courses, ready for Slack or email.
+    value: ${{ steps.run.outputs.digest }}
+  output_path:
+    description: Path of the written JSON file.
+    value: ${{ steps.run.outputs.output_path }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        APIFY_TOKEN: ${{ inputs.apify_token }}
+        EDX_SEARCH_URLS: ${{ inputs.search_urls }}
+        EDX_MAX_RESULTS: ${{ inputs.max_results }}
+        EDX_KEYWORDS: ${{ inputs.keywords }}
+        EDX_EXCLUDE_KEYWORDS: ${{ inputs.exclude_keywords }}
+        EDX_PROVIDER_FILTER: ${{ inputs.provider_filter }}
+        EDX_LEVEL_FILTER: ${{ inputs.level_filter }}
+        EDX_STATE_DAYS: ${{ inputs.state_days }}
+        EDX_STATE_FILE: ${{ inputs.state_file }}
+        EDX_OUTPUT_PATH: ${{ inputs.output_path }}
+        EDX_INCLUDE_SEEN: ${{ inputs.include_seen }}
+        EDX_MAX_CHARGE_USD: ${{ inputs.max_charge_usd }}
+      run: |
+        args=(
+          --output "${EDX_OUTPUT_PATH}"
+          --github-output "$GITHUB_OUTPUT"
+        )
+        if [ -n "${EDX_STATE_FILE}" ]; then
+          args+=(--state-file "${EDX_STATE_FILE}")
+        fi
+        if [ "${EDX_INCLUDE_SEEN}" = "true" ]; then
+          args+=(--include-seen)
+        fi
+        if [ -n "${EDX_MAX_CHARGE_USD}" ]; then
+          args+=(--max-charge-usd "${EDX_MAX_CHARGE_USD}")
+        fi
+        python3 "${{ github.action_path }}/scripts/run_edx_courses.py" "${args[@]}"

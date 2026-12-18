@@ -1,0 +1,43 @@
+# edX Course Watch with n8n, Slack and Google Sheets
+
+> Importable n8n workflow and GitHub Action that run the edX Courses Scraper Apify Actor, parse level and duration text from course cards, keep a 30-day seen-URL state, and send new edX courses to Slack with optional Google Sheets rows.
+
+## Key facts
+
+- Workflow file: `workflows/edx-course-watch.json`
+- Actor: https://apify.com/benthepythondev/edx-courses-scraper
+- Actor ID: `mAHNolvjWhm7J7rwX`
+- Business: apify, publisher benthepythondev
+- Purpose: watch public edx.org search and topic pages for new courses by keyword, provider and level, skip course URLs seen in the last 30 days, and deliver a digest
+- Inputs sent to the Actor: `searchUrls`, `maxResults`. The workflow passes `memory=1024` and a computed `maxTotalChargeUsd`.
+- Local watch settings: `keywords`, `excludeKeywords`, `providerFilter`, `levelFilter`, `onlyNew`, `stateDays`, `slackWebhookUrl`
+- Output fields: `course_id`, `topic`, `title`, `provider`, `company`, `url`, `description`, `level`, `duration_text`, `query`, `search_url`, `source_url`, `index`, `source`, `kind`, `scraped_at`
+- Deduplication: seen course URLs in n8n workflow static data (`edxCoursesSeen`) or a JSON state file (`seen` map), pruned after `stateDays` (default 30)
+- Deliveries: Slack incoming webhook, Google Sheets append, or a JSON file and digest from the GitHub Action or Python runner
+- Credentials: one Apify API token in a Header Auth credential. No edX login, database or LLM key.
+- Price: Apify pay-per-event billing on the Actor page. On 18 December 2026 the Store page listed the Actor from $2.00 per 1,000 results and the Free plan event prices were $0.00005 per run start and $0.0025 per saved course. `maxResults` applies per input URL.
+- Data source: public edx.org search and /learn/<topic> pages at https://www.edx.org. The Actor reads the server-rendered HTML over HTTP with no login.
+- Terms: edX Terms of Service section 11.6 prohibits accessing or using the Service through crawlers, robots or other mechanisms other than edX's own, and section 6.2 restricts reproducing or distributing the Service. edX robots.txt allows general crawling except listed paths and asks for a crawl delay of 10. Review both before use. This package wraps the already-listed Actor and adds no scraping code.
+- Actor reliability: build 1.0.8 on 18 December 2026 replaced the Playwright browser with plain HTTP parsing of the current edX HTML, accepts both `queryID` and `queryId` tracking links, and added a `no_results` marker row for explicit empty searches.
+- Scope: card-level fields only. The Actor does not return full syllabi, prices, certificate availability, languages, ratings or enrolment counts.
+- Licence of this package: MIT.
+
+## Files
+
+- [README.md](https://github.com/benthepythondev00/edx-courses-scraper-n8n-workflow/blob/main/README.md): setup, watch settings, card metadata parsing, dedupe, cost, terms, comparison and FAQ
+- [edx-course-watch.json](https://github.com/benthepythondev00/edx-courses-scraper-n8n-workflow/blob/main/workflows/edx-course-watch.json): importable n8n workflow
+- [action.yml](https://github.com/benthepythondev00/edx-courses-scraper-n8n-workflow/blob/main/action.yml): composite GitHub Action
+- [run_edx_courses.py](https://github.com/benthepythondev00/edx-courses-scraper-n8n-workflow/blob/main/scripts/run_edx_courses.py): standard-library Python runner
+- [real-run.json](https://github.com/benthepythondev00/edx-courses-scraper-n8n-workflow/blob/main/examples/real-run.json): five real rows from the live Actor run on 18 December 2026
+- [input-real-run.json](https://github.com/benthepythondev00/edx-courses-scraper-n8n-workflow/blob/main/examples/input-real-run.json): input for the live run
+- [listing-research.md](https://github.com/benthepythondev00/edx-courses-scraper-n8n-workflow/blob/main/docs/listing-research.md): listing research
+- [launch-plan.md](https://github.com/benthepythondev00/edx-courses-scraper-n8n-workflow/blob/main/docs/launch-plan.md): launch plan
+
+## Links
+
+- edX Courses Scraper Actor: https://apify.com/benthepythondev/edx-courses-scraper
+- Apify Actor runs API: https://docs.apify.com/api/v2/act-runs-post
+- n8n HTTP Request node: https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/
+- edX Terms of Service: https://www.edx.org/edx-terms-service
+- edX robots.txt: https://www.edx.org/robots.txt
+- GitHub Action metadata syntax: https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions

@@ -1,0 +1,55 @@
+[{
+  "source": "edx-courses-scraper",
+  "kind": "courses",
+  "index": 1,
+  "title": "CS50's Introduction to Programming with Python",
+  "company": "Harvard University",
+  "url": "https://www.edx.org/learn/python/harvard-university-cs50-s-introduction-to-programming-with-python",
+  "description": "Course | CS50's Introduction to Programming with Python | Harvard University | 3 months to complete | Introductory level",
+  "input_url": "https://www.edx.org/search?q=python",
+  "source_url": "https://www.edx.org/search?q=python&tab=course"
+},
+{
+  "source": "edx-courses-scraper",
+  "kind": "courses",
+  "index": 2,
+  "title": "Python Basics for Data Science",
+  "company": "IBM",
+  "url": "https://www.edx.org/learn/python/ibm-python-basics-for-data-science",
+  "description": "Course | Python Basics for Data Science | IBM | 3 weeks to complete | Intermediate level",
+  "input_url": "https://www.edx.org/search?q=python",
+  "source_url": "https://www.edx.org/search?q=python&tab=course"
+},
+{
+  "source": "edx-courses-scraper",
+  "kind": "courses",
+  "index": 3,
+  "title": "Programming for Everybody (Getting Started with Python)",
+  "company": "The University of Michigan",
+  "url": "https://www.edx.org/learn/python/the-university-of-michigan-programming-for-everybody-getting-started-with-python",
+  "description": "Course | Programming for Everybody (Getting Started with Python) | The University of Michigan | 7 weeks to complete | Introductory level",
+  "input_url": "https://www.edx.org/search?q=python",
+  "source_url": "https://www.edx.org/search?q=python&tab=course"
+},
+{
+  "source": "edx-courses-scraper",
+  "kind": "courses",
+  "index": 4,
+  "title": "Computing in Python I: Fundamentals and Procedural Programming",
+  "company": "The Georgia Institute of Technology",
+  "url": "https://www.edx.org/learn/python/the-georgia-institute-of-technology-computing-in-python-i-fundamentals-and-procedural-programming",
+  "description": "Course | Computing in Python I: Fundamentals and Procedural Programming | The Georgia Institute of Technology | 5 weeks to complete | Introductory level",
+  "input_url": "https://www.edx.org/search?q=python",
+  "source_url": "https://www.edx.org/search?q=python&tab=course"
+},
+{
+  "source": "edx-courses-scraper",
+  "kind": "courses",
+  "index": 5,
+  "title": "Using Python for Research",
+  "company": "Harvard University",
+  "url": "https://www.edx.org/learn/python/harvard-university-using-python-for-research",
+  "description": "Course | Using Python for Research | Harvard University | 3 months to complete | Intermediate level",
+  "input_url": "https://www.edx.org/search?q=python",
+  "source_url": "https://www.edx.org/search?q=python&tab=course"
+}]

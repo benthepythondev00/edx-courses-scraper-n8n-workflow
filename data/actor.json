@@ -1,0 +1,36 @@
+{
+  "actor": "benthepythondev/edx-courses-scraper",
+  "actor_id": "mAHNolvjWhm7J7rwX",
+  "name": "edx-courses-scraper",
+  "title": "edX Courses Scraper - Online Course Data",
+  "description": "Scrape edX course search pages and extract course names, URLs, providers, descriptions and online-learning metadata.",
+  "categories": [
+    "BUSINESS",
+    "LEAD_GENERATION",
+    "AUTOMATION"
+  ],
+  "store_url": "https://apify.com/benthepythondev/edx-courses-scraper",
+  "markdown_url": "https://apify.com/benthepythondev/edx-courses-scraper.md",
+  "mcp_url": "https://mcp.apify.com/?tools=benthepythondev/edx-courses-scraper",
+  "pricing_events": [
+    {
+      "event": "apify-actor-start",
+      "price_usd": 5e-05,
+      "title": "Actor Start",
+      "is_one_time": true
+    },
+    {
+      "event": "apify-default-dataset-item",
+      "price_usd": 0.0025,
+      "title": "result",
+      "is_one_time": false
+    }
+  ],
+  "upcoming_pricing": null,
+  "stats": {
+    "total_runs": 149,
+    "total_users": 2,
+    "monthly_users": 1
+  },
+  "generated_from": "https://api.apify.com/v2/acts/benthepythondev~edx-courses-scraper"
+}

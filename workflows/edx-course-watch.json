@@ -1,0 +1,330 @@
+{
+  "name": "Watch new edX courses with Slack and Google Sheets",
+  "nodes": [
+    {
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -740,
+        -340
+      ],
+      "parameters": {
+        "width": 580,
+        "height": 430,
+        "content": "## Daily edX course watch\n\nRuns the [edX Courses Scraper](https://apify.com/benthepythondev/edx-courses-scraper) Actor on a schedule, parses level and duration text from the course card, removes courses already seen in the last 30 days, and sends new courses to Slack plus Google Sheets rows.\n\n**Who it is for:** e-learning market researchers, curriculum teams, edtech analysts, career advisers and course aggregators watching the public edX catalogue.\n\n**How it works:** set one or more edx.org search or /learn/<topic> URLs, attach an Apify token, run once to confirm rows, then activate the schedule. Seen course URLs live in n8n workflow static data, so no database is needed.\n\n**Requirements:** an Apify API token in a Header Auth credential with the header `Authorization: Bearer YOUR_APIFY_TOKEN`. Replace the Slack webhook and Google Sheet ID before activating.\n\nCosts come from Apify pay-per-event pricing on the Actor page. On 18 December 2026 the Store listed the Actor from $2.00 per 1,000 results; the Free plan charges $0.00005 per run start and $0.0025 per saved course. A run passes memory=1024 and a max total charge computed from the URL count and maxResults. Keep maxResults small because each input URL has its own cap."
+      }
+    },
+    {
+      "name": "Configure watch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -140,
+        -300
+      ],
+      "parameters": {
+        "width": 380,
+        "height": 260,
+        "content": "### 1. Configure watch\nEdit **Set watch settings**. `searchUrls` takes comma or newline separated edx.org `/search?q=...` or `/learn/<topic>` URLs, for example `https://www.edx.org/search?q=python`. `maxResults` caps each input URL (1 to 1000, default 10). `keywords`, `excludeKeywords`, `providerFilter` and `levelFilter` filter rows locally after the Actor returns. `onlyNew` and `stateDays` control the dedupe state."
+      }
+    },
+    {
+      "name": "Daily schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -440,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Set watch settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -200,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "edx000000001",
+              "name": "searchUrls",
+              "value": "https://www.edx.org/search?q=python",
+              "type": "string"
+            },
+            {
+              "id": "edx000000002",
+              "name": "maxResults",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "edx000000003",
+              "name": "keywords",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "edx000000004",
+              "name": "excludeKeywords",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "edx000000005",
+              "name": "providerFilter",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "edx000000006",
+              "name": "levelFilter",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "edx000000007",
+              "name": "onlyNew",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "edx000000008",
+              "name": "stateDays",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "edx000000009",
+              "name": "slackWebhookUrl",
+              "value": "https://hooks.slack.com/services/REPLACE/WITH/YOUR/WEBHOOK",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Authorize Apify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        120,
+        -300
+      ],
+      "parameters": {
+        "width": 380,
+        "height": 190,
+        "content": "### 2. Authorize Apify\nCreate an **HTTP Request** credential of type **Header Auth** with header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. Select it on **Run edX Courses Scraper**. Never paste a token into the JSON export."
+      }
+    },
+    {
+      "name": "Run edX Courses Scraper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        100,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.apify.com/v2/acts/benthepythondev~edx-courses-scraper/run-sync-get-dataset-items?timeout=300&memory=1024&format=json&clean=true&maxTotalChargeUsd=' + Math.min(500, Math.max(1, String($json.searchUrls || '').split(/[,\\n]/).filter(function (u) { return u.trim(); }).length) * Math.max(1, Math.min(1000, Math.trunc(Number($json.maxResults) || 10))) * 0.0025 + 0.00005).toFixed(5) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ searchUrls: String($json.searchUrls || '').split(/[,\\n]/).map((s) => s.trim()).filter(Boolean), maxResults: Math.max(1, Math.min(1000, Math.trunc(Number($json.maxResults) || 10))) }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "name": "Filter courses",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -300
+      ],
+      "parameters": {
+        "width": 390,
+        "height": 210,
+        "content": "### 3. Filter new courses\nThe Code node drops the Actor `no_results` marker, keeps valid edX course URLs, parses the displayed level and duration text, applies keyword, exclude, provider and level filters, skips course URLs seen in the last `stateDays` days, sorts rows by title and builds the digest. If nothing matches it returns no items, so Slack and Sheets are skipped."
+      }
+    },
+    {
+      "name": "Filter new courses and build digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const settings = $('Set watch settings').first().json;\nconst input = $input.all().map((item) => item.json);\nconst rows = [];\nfor (const entry of input) {\n  if (Array.isArray(entry)) {\n    for (const row of entry) rows.push(row);\n  } else if (entry && Array.isArray(entry.items)) {\n    for (const row of entry.items) rows.push(row);\n  } else if (entry && Array.isArray(entry.data)) {\n    for (const row of entry.data) rows.push(row);\n  } else if (entry && typeof entry === 'object') {\n    rows.push(entry);\n  }\n}\nconst clean = (value) => value === null || value === undefined ? '' : String(value).replace(/\\s+/g, ' ').trim();\nconst splitList = (value) => String(value || '').split(',').map((part) => part.trim().toLowerCase()).filter(Boolean);\nconst ACTOR_URL = 'https://apify.com/benthepythondev/edx-courses-scraper';\nconst parseCardMeta = (description) => {\n  const text = clean(description);\n  const levelMatch = text.match(/\\b(Introductory|Intermediate|Advanced|Beginner)\\s+level\\b/i);\n  const durationMatch = text.match(/\\b(\\d+\\s+(?:weeks?|months?|years?|days?)\\s+to complete)\\b/i);\n  const level = levelMatch ? levelMatch[1].charAt(0).toUpperCase() + levelMatch[1].slice(1).toLowerCase() : '';\n  return { level, duration_text: durationMatch ? durationMatch[1].replace(/\\s+/g, ' ') : '' };\n};\nconst canonicalUrl = (value) => {\n  const text = clean(value);\n  if (!/^https?:\\/\\//i.test(text)) return '';\n  try {\n    const parsed = new URL(text);\n    const host = parsed.hostname.toLowerCase();\n    if (host !== 'edx.org' && host !== 'www.edx.org') return '';\n    if (!/^\\/learn\\/[^/]+\\/[^/]+\\/?$/.test(parsed.pathname)) return '';\n    return 'https://www.edx.org' + parsed.pathname.replace(/\\/$/, '');\n  } catch (error) {\n    return '';\n  }\n};\nconst normalize = (row) => {\n  const url = canonicalUrl(row.url);\n  if (!url) return null;\n  const title = clean(row.title);\n  if (!title) return null;\n  const company = clean(row.company);\n  const description = clean(row.description);\n  const meta = parseCardMeta(description);\n  const pathParts = new URL(url).pathname.split('/').filter(Boolean);\n  const inputUrl = clean(row.input_url);\n  let query = '';\n  try {\n    query = clean(new URL(inputUrl).searchParams.get('q') || '');\n  } catch (error) {\n    query = '';\n  }\n  const indexNumber = Number(row.index);\n  return {\n    course_id: pathParts[pathParts.length - 1] || '',\n    topic: pathParts[1] || '',\n    title,\n    provider: company,\n    company,\n    url,\n    description,\n    level: meta.level,\n    duration_text: meta.duration_text,\n    query,\n    search_url: inputUrl,\n    source_url: clean(row.source_url),\n    index: Number.isFinite(indexNumber) ? Math.trunc(indexNumber) : 0,\n    source: clean(row.source) || 'edx-courses-scraper',\n    kind: clean(row.kind) || 'courses',\n  };\n};\nconst keywords = splitList(settings.keywords);\nconst excludes = splitList(settings.excludeKeywords);\nconst providerFilter = clean(settings.providerFilter).toLowerCase();\nconst levelFilter = clean(settings.levelFilter).toLowerCase();\nconst onlyNew = settings.onlyNew !== false;\nconst stateDays = Math.max(1, Math.min(3650, Math.trunc(Number(settings.stateDays) || 30)));\nconst staticData = $getWorkflowStaticData('global');\nconst seen = staticData.edxCoursesSeen && typeof staticData.edxCoursesSeen === 'object' ? staticData.edxCoursesSeen : {};\nconst now = Date.now();\nconst cutoffSeen = now - stateDays * 24 * 60 * 60 * 1000;\nfor (const [url, stamp] of Object.entries(seen)) {\n  if (!stamp || stamp < cutoffSeen) delete seen[url];\n}\nconst fresh = [];\nconst used = new Set();\nfor (const row of rows) {\n  if (!row || row.status === 'no_results') continue;\n  const course = normalize(row);\n  if (!course || used.has(course.url)) continue;\n  const haystack = [course.title, course.provider, course.description].join(' ').toLowerCase();\n  if (keywords.length && !keywords.some((term) => haystack.includes(term))) continue;\n  if (excludes.length && excludes.some((term) => haystack.includes(term))) continue;\n  if (providerFilter && !course.provider.toLowerCase().includes(providerFilter)) continue;\n  if (levelFilter && course.level.toLowerCase() !== levelFilter) continue;\n  if (onlyNew && seen[course.url]) continue;\n  used.add(course.url);\n  seen[course.url] = now;\n  course.scraped_at = new Date(now).toISOString();\n  fresh.push(course);\n}\nstaticData.edxCoursesSeen = seen;\nif (!fresh.length) return [];\nfresh.sort((a, b) => a.title.toLowerCase().localeCompare(b.title.toLowerCase()) || a.provider.toLowerCase().localeCompare(b.provider.toLowerCase()) || a.url.localeCompare(b.url));\nconst maxResults = Math.max(1, Math.min(1000, Math.trunc(Number(settings.maxResults) || 10)));\nconst scopeParts = [`max ${maxResults} per URL`];\nif (clean(settings.keywords)) scopeParts.push(`keywords: ${clean(settings.keywords)}`);\nif (clean(settings.excludeKeywords)) scopeParts.push(`exclude: ${clean(settings.excludeKeywords)}`);\nif (clean(settings.providerFilter)) scopeParts.push(`provider: ${clean(settings.providerFilter)}`);\nif (clean(settings.levelFilter)) scopeParts.push(`level: ${clean(settings.levelFilter)}`);\nconst plural = fresh.length === 1 ? 'course' : 'courses';\nconst lines = fresh.map((course, index) => {\n  const meta = [course.provider || 'provider unknown', course.level, course.duration_text, course.url].filter(Boolean).join(' | ');\n  return `${index + 1}. ${course.title}\\n${meta}`;\n});\nconst digest = `edX courses: ${fresh.length} new ${plural} (${scopeParts.join(' | ')})\\n\\n${lines.join('\\n\\n')}\\n\\nPowered by ${ACTOR_URL}`;\nreturn [{ json: { count: fresh.length, subject: `edX course watch: ${fresh.length} new ${plural}`, digest, slackWebhookUrl: settings.slackWebhookUrl, keywords: clean(settings.keywords), providerFilter: clean(settings.providerFilter), levelFilter: clean(settings.levelFilter), courses: fresh } }];"
+      }
+    },
+    {
+      "name": "Send Slack digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.slackWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": {{ JSON.stringify($json.subject + '\\n\\n' + $json.digest) }}\n}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "name": "Split course rows",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        740,
+        120
+      ],
+      "parameters": {
+        "fieldToSplitOut": "courses",
+        "options": {}
+      }
+    },
+    {
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1020,
+        120
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "edX Courses"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Deliver the digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        290
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 140,
+        "content": "### 4. Deliver the digest\nReplace the Slack webhook URL in **Set watch settings** and the Google Sheet ID on **Append to Google Sheets**. Both destinations receive the same courses; disable either node if you only need one. Every digest ends with the Actor link; the GitHub Action in this repository writes the same JSON rows and digest."
+      }
+    }
+  ],
+  "connections": {
+    "Daily schedule": {
+      "main": [
+        [
+          {
+            "node": "Set watch settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set watch settings": {
+      "main": [
+        [
+          {
+            "node": "Run edX Courses Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run edX Courses Scraper": {
+      "main": [
+        [
+          {
+            "node": "Filter new courses and build digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter new courses and build digest": {
+      "main": [
+        [
+          {
+            "node": "Send Slack digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split course rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split course rows": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "edx-course-watch-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
